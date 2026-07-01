@@ -1,0 +1,70 @@
+<?php
+include 'db.php';
+$conn = mysqli_connect($hostname, $username, $password, $database);
+
+$count = 0;
+$spec_result = null;
+$DocSpecial = "";
+
+if (isset($_POST['search_spec'])) {
+    $DocSpecial = $_POST['docSpecial'];
+
+    $query = "SELECT *, COUNT(*) as total FROM doctor WHERE docSpecial = '$DocSpecial'";
+    $spec_result = mysqli_query($conn, $query);
+    
+    if (mysqli_num_rows($spec_result) > 0) {
+        $count_query = mysqli_query($conn, "SELECT COUNT(*) as total FROM doctor WHERE docSpecial = '$DocSpecial'");
+        $count_row = mysqli_fetch_assoc($count_query);
+        $count = $count_row['total'];
+    }
+}
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Consultation Inquiry</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h1>Consultation Inquiry</h1>
+
+<!-- SECTION 1 -->
+<h2>1. Doctors by specialization</h2>
+<form action="" method="POST">
+    <table>
+        <tr>
+            <td><label>Specialization:</label></td>
+            <td><input type="text" name="docSpecial" value="<?php echo $DocSpecial; ?>" placeholder="e.g. Cardiology"></td>
+            <td><button type="submit" name="search_spec">Search</button></td>
+        </tr>
+    </table>
+</form>
+
+<?php if ($spec_result && mysqli_num_rows($spec_result) > 0): ?>
+    <p><strong>COUNT: <?php echo $count; ?></strong> doctor(s) found</p>
+    <table>
+        <tr>
+            <th>Doctor ID</th>
+            <th>First Name</th>
+            <th>Last Name</th>
+            <th>Address</th>
+            <th>Specialization</th>
+        </tr>
+        <?php while ($row = mysqli_fetch_assoc($spec_result)): ?>
+        <tr>
+            <td><?php echo $row['docID']; ?></td>
+            <td><?php echo $row['docFName']; ?></td>
+            <td><?php echo $row['docLName']; ?></td>
+            <td><?php echo $row['docAddress']; ?></td>
+            <td><?php echo $row['docSpecial']; ?></td>
+        </tr>
+        <?php endwhile; ?>
+    </table>
+<?php elseif (isset($_POST['search_spec'])): ?>
+    <p>No doctors found with that specialization.</p>
+<?php endif; ?>
+
+</body>
+</html>
